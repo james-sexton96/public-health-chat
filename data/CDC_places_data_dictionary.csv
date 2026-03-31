@@ -1,0 +1,89 @@
+Field Name,Description,Variable Name,Data Type
+StateAbbr,State abbreviation,stateabbr,Text
+StateDesc,State name,statedesc,Text
+CountyName,County name,countyname,Text
+CountyFIPS,County FIPS code,countyfips,Text
+TractFIPS,Census tract FIPS code,tractfips,Text
+TotalPopulation,Total population of Census 2020,totalpopulation,Text
+TotalPop18plus,Total population 18 and plus of Census 2020,totalpop18plus,Number
+ACCESS2_CrudePrev,"Crude prevalence of lack of health insurance (18-64 yrs), 2023",access2_crudeprev,Number
+ACCESS2_Crude95CI,Confidence interval for lack of health insurance,access2_crude95ci,Text
+ARTHRITIS_CrudePrev,"Crude prevalence of arthritis among adults, 2023",arthritis_crudeprev,Number
+ARTHRITIS_Crude95CI,Confidence interval for arthritis,arthritis_crude95ci,Text
+BINGE_CrudePrev,"Crude prevalence of binge drinking among adults, 2023",binge_crudeprev,Number
+BINGE_Crude95CI,Confidence interval for binge drinking,binge_crude95ci,Text
+BPHIGH_CrudePrev,"Crude prevalence of high blood pressure among adults, 2023",bphigh_crudeprev,Number
+BPHIGH_Crude95CI,Confidence interval for high blood pressure,bphigh_crude95ci,Text
+BPMED_CrudePrev,"Crude prevalence of taking medicine for high blood pressure, 2023",bpmed_crudeprev,Number
+BPMED_Crude95CI,Confidence interval for blood pressure medicine,bpmed_crude95ci,Text
+CANCER_CrudePrev,"Crude prevalence of cancer (non-skin) or melanoma, 2023",cancer_crudeprev,Number
+CANCER_Crude95CI,Confidence interval for cancer,cancer_crude95ci,Text
+CASTHMA_CrudePrev,"Crude prevalence of current asthma among adults, 2023",casthma_crudeprev,Number
+CASTHMA_Crude95CI,Confidence interval for asthma,casthma_crude95ci,Text
+CHD_CrudePrev,"Crude prevalence of coronary heart disease among adults, 2023",chd_crudeprev,Number
+CHD_Crude95CI,Confidence interval for coronary heart disease,chd_crude95ci,Text
+CHECKUP_CrudePrev,"Crude prevalence of routine checkup in past year, 2023",checkup_crudeprev,Number
+CHECKUP_Crude95CI,Confidence interval for routine checkup,checkup_crude95ci,Text
+CHOLSCREEN_CrudePrev,"Crude prevalence of cholesterol screening (past 5 yrs), 2023",cholscreen_crudeprev,Number
+CHOLSCREEN_Crude95CI,Confidence interval for cholesterol screening,cholscreen_crude95ci,Text
+COLON_SCREEN_CrudePrev,"Crude prevalence of colorectal cancer screening (45–75 yrs), 2022",colon_screen_crudeprev,Number
+COLON_SCREEN_Crude95CI,Confidence interval for colorectal cancer screening,colon_screen_crude95ci,Text
+COPD_CrudePrev,"Crude prevalence of chronic obstructive pulmonary disease, 2023",copd_crudeprev,Number
+COPD_Crude95CI,Confidence interval for COPD,copd_crude95ci,Text
+CSMOKING_CrudePrev,"Crude prevalence of current cigarette smoking, 2023",csmoking_crudeprev,Number
+CSMOKING_Crude95CI,Confidence interval for cigarette smoking,csmoking_crude95ci,Text
+DENTAL_CrudePrev,"Crude prevalence of dental visit in past year, 2022",dental_crudeprev,Number
+DENTAL_Crude95CI,Confidence interval for dental visit,dental_crude95ci,Text
+DEPRESSION_CrudePrev,"Crude prevalence of depression among adults, 2023",depression_crudeprev,Number
+DEPRESSION_Crude95CI,"Confidence interval for depression, 2023",depression_crude95ci,Text
+DIABETES_CrudePrev,"Crude prevalence of diagnosed diabetes among adults, 2023",diabetes_crudeprev,Number
+DIABETES_Crude95CI,Confidence interval for diagnosed diabetes,diabetes_crude95ci,Text
+GHLTH_CrudePrev,"Crude prevalence of fair or poor health among adults, 2023",ghlth_crudeprev,Number
+GHLTH_Crude95CI,Confidence interval for fair or poor health,ghlth_crude95ci,Text
+HIGHCHOL_CrudePrev,"Crude prevalence of high cholesterol (ever screened), 2023",highchol_crudeprev,Number
+HIGHCHOL_Crude95CI,Confidence interval for high cholesterol,highchol_crude95ci,Text
+LPA_CrudePrev,"Crude prevalence of no leisure-time physical activity, 2023",lpa_crudeprev,Number
+LPA_Crude95CI,Confidence interval for no physical activity,lpa_crude95ci,Text
+MAMMOUSE_CrudePrev,"Crude prevalence of mammography use (women 50–74 yrs), 2022",mammouse_crudeprev,Number
+MAMMOUSE_Crude95CI,Confidence interval for mammography use,mammouse_crude95ci,Text
+MHLTH_CrudePrev,"Crude prevalence of frequent mental distress, 2023",mhlth_crudeprev,Number
+MHLTH_Crude95CI,Confidence interval for frequent mental distress,mhlth_crude95ci,Text
+OBESITY_CrudePrev,"Crude prevalence of obesity among adults, 2023",obesity_crudeprev,Number
+OBESITY_Crude95CI,Confidence interval for obesity,obesity_crude95ci,Text
+PHLTH_CrudePrev,"Crude prevalence of frequent physical distress, 2023",phlth_crudeprev,Number
+PHLTH_Crude95CI,Confidence interval for frequent physical distress,phlth_crude95ci,Text
+SLEEP_CrudePrev,"Crude prevalence of short sleep duration, 2022",sleep_crudeprev,Number
+SLEEP_Crude95CI,Confidence interval for short sleep duration,sleep_crude95ci,Text
+STROKE_CrudePrev,"Crude prevalence of stroke among adults, 2023",stroke_crudeprev,Number
+STROKE_Crude95CI,Confidence interval for stroke,stroke_crude95ci,Text
+TEETHLOST_CrudePrev,"Crude prevalence of all teeth lost (aged >=65 yrs), 2022",teethlost_crudeprev,Number
+TEETHLOST_Crude95CI,Confidence interval for all teeth lost,teethlost_crude95ci,Text
+HEARING_CrudePrev,"Crude prevalence of hearing disability among adults, 2023",hearing_crudeprev,Number
+HEARING_Crude95CI,Confidence interval for hearing disability,hearing_crude95ci,Text
+VISION_CrudePrev,"Crude prevalence of vision disability among adults, 2023",vision_crudeprev,Number
+VISION_Crude95CI,Confidence interval for vision disability,vision_crude95ci,Text
+COGNITION_CrudePrev,"Crude prevalence of cognitive disability among adults, 2023",cognition_crudeprev,Number
+COGNITION_Crude95CI,Confidence interval for cognitive disability,cognition_crude95ci,Text
+MOBILITY_CrudePrev,"Crude prevalence of mobility disability among adults, 2023",mobility_crudeprev_,Number
+MOBILITY_Crude95CI,Confidence interval for mobility disability,mobility_crude95ci,Text
+SELFCARE_CrudePrev,"Crude prevalence of self-care disability among adults, 2023",selfcare_crudeprev,Number
+SELFCARE_Crude95CI,Confidence interval for self-care disability,selfcare_crude95ci,Text
+INDEPLIVE_CrudePrev,"Crude prevalence of independent living disability, 2023",indeplive_crudeprev,Number
+INDEPLIVE_Crude95CI,Confidence interval for independent living disability,indeplive_crude95ci,Text
+DISABILITY_CrudePrev,"Crude prevalence of any disability among adults, 2023",disability_crudeprev,Number
+DISABILITY_Crude95CI,Confidence interval for any disability,disability_crude95ci,Text
+LONELINESS_CrudePrev,"Crude prevalence of loneliness among adults, 2023",loneliness_crudeprev,Number
+LONELINESS_Crude95CI,Confidence interval for loneliness,loneliness_crude95ci,Text
+FOODSTAMP_CrudePrev,"Received food stamps in past 12 months, 2023",foodstamp_crudeprev,Number
+FOODSTAMP_Crude95CI,Confidence interval for food stamps,foodstamp_crude95ci,Text
+FOODINSECU_CrudePrev,"Food insecurity in past 12 months, 2023",foodinsecu_crudeprev,Number
+FOODINSECU_Crude95CI,Confidence interval for food insecurity,foodinsecu_crude95ci,Text
+HOUSINSECU_CrudePrev,"Housing insecurity in past 12 months, 2023",housinsecu_crudeprev,Number
+HOUSINSECU_Crude95CI,Confidence interval for housing insecurity,housinsecu_crude95ci,Text
+SHUTUTILITY_CrudePrev,"Utility services threat in past 12 months, 2023",shututility_crudeprev,Number
+SHUTUTILITY_Crude95CI,Confidence interval for utility services threat,shututility_crude95ci,Text
+LACKTRPT_CrudePrev,"Lack of reliable transportation in past 12 months, 2023",lacktrpt_crudeprev,Number
+LACKTRPT_Crude95CI,Confidence interval for lack of transportation,lacktrpt_crude95ci,Text
+EMOTIONSPT_CrudePrev,"Lack of social and emotional support, 2023",emotionspt_crudeprev,Number
+EMOTIONSPT_Crude95CI,Confidence interval for social/emotional support,emotionspt_crude95ci,Text
+Geolocation,"Latitude, Longitude of tract centroid",geolocation,Point

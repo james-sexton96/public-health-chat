@@ -1,0 +1,688 @@
+version: "0.1.1"
+
+semantic_models:
+  - name: cdc_places_2025
+    description: >
+      CDC PLACES 2025 Release — census tract-level health outcome, prevention,
+      disability, and social determinant prevalence estimates for ~83,500 US
+      census tracts. All estimates are model-based crude prevalence percentages
+      from the Behavioral Risk Factor Surveillance System (BRFSS).
+    ai_context: |
+      This model contains health data at the census tract level across all 50 US
+      states plus DC. Each row in tract_health_data is one census tract.
+
+      IMPORTANT: Prioritize Social Determinants of Health (SDOH) when relevant.
+      SDOH measures include: FOODINSECU (food insecurity), HOUSINSECU (housing
+      insecurity), LACKTRPT (lack of transportation), SHUTUTILITY (utility
+      shutoff threat), EMOTIONSPT (lack of emotional support), FOODSTAMP
+      (food stamp receipt), and LONELINESS.
+
+      All prevalence values are crude percentages of the adult population (18+)
+      unless otherwise noted. Confidence intervals are provided as text fields.
+
+      To answer a question: first identify the relevant measure codes using
+      search_measures, then retrieve data with get_location_stats. Use
+      calculate_correlation to explore relationships between measures.
+
+      Brooklyn = Kings County (FIPS 36047). The Bronx = Bronx County (FIPS 36005).
+      Manhattan = New York County (FIPS 36061). Chicago is in Cook County (FIPS 17031).
+      Los Angeles is in Los Angeles County (FIPS 06037).
+
+    datasets:
+      # ---------------------------------------------------------------
+      # Fact table: one row per census tract
+      # ---------------------------------------------------------------
+      - name: tract_health_data
+        source: tract_health_data
+        primary_key: [tract_fips]
+        unique_keys:
+          - [tract_fips]
+        description: >
+          Wide fact table with one row per census tract containing 40 health
+          measure prevalence estimates plus geographic and demographic fields.
+        ai_context: |
+          Query this table for health statistics. Filter by state_abbr,
+          county_name, county_fips, or tract_fips. Measure values are
+          percentages (e.g., 10.2 means 10.2% of adults).
+
+        fields:
+          # --- Geographic dimensions ---
+          - name: state_abbr
+            expression: { dialect: ANSI_SQL, text: "state_abbr" }
+            description: "Two-letter US state abbreviation"
+            dimension: { is_time: false, label: "State" }
+            ai_context: |
+              State abbreviation (e.g., 'NY', 'CA', 'TX'). Use for state-level filtering.
+
+          - name: state_desc
+            expression: { dialect: ANSI_SQL, text: "state_desc" }
+            description: "Full state name"
+            dimension: { is_time: false, label: "State Name" }
+            ai_context: |
+              Full state name (e.g., 'New York', 'California'). Prefer state_abbr for filtering.
+
+          - name: county_name
+            expression: { dialect: ANSI_SQL, text: "county_name" }
+            description: "County name"
+            dimension: { is_time: false, label: "County" }
+            ai_context: |
+              County name without 'County' suffix (e.g., 'Kings' not 'Kings County').
+              Note: Brooklyn = Kings, The Bronx = Bronx, Manhattan = New York.
+
+          - name: county_fips
+            expression: { dialect: ANSI_SQL, text: "county_fips" }
+            description: "5-digit county FIPS code"
+            dimension: { is_time: false, label: "County FIPS" }
+            ai_context: |
+              5-digit county FIPS code (e.g., '36047' for Kings County, NY).
+              First 2 digits are the state FIPS. Use for precise county lookups.
+
+          - name: tract_fips
+            expression: { dialect: ANSI_SQL, text: "tract_fips" }
+            description: "11-digit census tract FIPS code"
+            dimension: { is_time: false, label: "Census Tract" }
+            ai_context: |
+              11-digit census tract FIPS code. Most granular geographic level.
+              Format: 2-digit state + 3-digit county + 6-digit tract.
+
+          # --- Demographic fields ---
+          - name: total_population
+            expression: { dialect: ANSI_SQL, text: "total_population" }
+            description: "Total population from Census 2020"
+            ai_context: "Total population of the census tract from the 2020 Census."
+
+          - name: total_pop_18plus
+            expression: { dialect: ANSI_SQL, text: "total_pop_18plus" }
+            description: "Population aged 18 and older from Census 2020"
+            ai_context: "Adult population (18+). Health prevalence estimates are based on this population."
+
+          - name: latitude
+            expression: { dialect: ANSI_SQL, text: "latitude" }
+            description: "Latitude of tract centroid"
+            ai_context: "Geographic latitude of the census tract centroid."
+
+          - name: longitude
+            expression: { dialect: ANSI_SQL, text: "longitude" }
+            description: "Longitude of tract centroid"
+            ai_context: "Geographic longitude of the census tract centroid."
+
+          # --- Health Insurance ---
+          - name: access2_crude_prev
+            expression: { dialect: ANSI_SQL, text: "access2_crude_prev" }
+            description: "Crude prevalence of lack of health insurance among adults aged 18-64, 2023"
+            ai_context: |
+              Synonyms: uninsured, no health insurance, insurance gap, coverage gap.
+              Percentage of adults aged 18-64 without health insurance. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: access2_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "access2_crude_95ci" }
+            description: "95% confidence interval for lack of health insurance"
+            ai_context: "Confidence interval as text, e.g., '(7.4, 12.3)'. Use to assess estimate reliability."
+
+          # --- Chronic Conditions ---
+          - name: arthritis_crude_prev
+            expression: { dialect: ANSI_SQL, text: "arthritis_crude_prev" }
+            description: "Crude prevalence of arthritis among adults, 2023"
+            ai_context: |
+              Synonyms: arthritis, joint disease, rheumatoid arthritis, osteoarthritis, joint pain.
+              Percentage of adults ever told they have arthritis.
+            dimension: { is_time: false }
+          - name: arthritis_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "arthritis_crude_95ci" }
+            description: "95% confidence interval for arthritis"
+            ai_context: "Confidence interval for arthritis prevalence estimate."
+
+          - name: bphigh_crude_prev
+            expression: { dialect: ANSI_SQL, text: "bphigh_crude_prev" }
+            description: "Crude prevalence of high blood pressure among adults, 2023"
+            ai_context: |
+              Synonyms: high blood pressure, hypertension, elevated BP, HBP.
+              Percentage of adults ever told they have high blood pressure.
+            dimension: { is_time: false }
+          - name: bphigh_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "bphigh_crude_95ci" }
+            description: "95% confidence interval for high blood pressure"
+            ai_context: "Confidence interval for high blood pressure prevalence."
+
+          - name: bpmed_crude_prev
+            expression: { dialect: ANSI_SQL, text: "bpmed_crude_prev" }
+            description: "Crude prevalence of taking blood pressure medication, 2023"
+            ai_context: |
+              Synonyms: blood pressure medication, BP meds, antihypertensives, BP treatment.
+              Percentage of adults with high BP who are taking medication.
+            dimension: { is_time: false }
+          - name: bpmed_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "bpmed_crude_95ci" }
+            description: "95% confidence interval for blood pressure medication"
+            ai_context: "Confidence interval for BP medication prevalence."
+
+          - name: cancer_crude_prev
+            expression: { dialect: ANSI_SQL, text: "cancer_crude_prev" }
+            description: "Crude prevalence of cancer (excluding skin) or melanoma, 2023"
+            ai_context: |
+              Synonyms: cancer, malignancy, tumor, oncology, melanoma, non-skin cancer.
+              Percentage of adults ever told they have cancer (other than skin) or melanoma.
+            dimension: { is_time: false }
+          - name: cancer_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "cancer_crude_95ci" }
+            description: "95% confidence interval for cancer"
+            ai_context: "Confidence interval for cancer prevalence."
+
+          - name: casthma_crude_prev
+            expression: { dialect: ANSI_SQL, text: "casthma_crude_prev" }
+            description: "Crude prevalence of current asthma among adults, 2023"
+            ai_context: |
+              Synonyms: asthma, breathing problems, respiratory disease, wheezing.
+              Percentage of adults who currently have asthma.
+            dimension: { is_time: false }
+          - name: casthma_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "casthma_crude_95ci" }
+            description: "95% confidence interval for current asthma"
+            ai_context: "Confidence interval for asthma prevalence."
+
+          - name: chd_crude_prev
+            expression: { dialect: ANSI_SQL, text: "chd_crude_prev" }
+            description: "Crude prevalence of coronary heart disease among adults, 2023"
+            ai_context: |
+              Synonyms: heart disease, coronary heart disease, CHD, heart attack, myocardial infarction, angina, cardiovascular disease.
+              Percentage of adults ever told they have coronary heart disease.
+            dimension: { is_time: false }
+          - name: chd_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "chd_crude_95ci" }
+            description: "95% confidence interval for coronary heart disease"
+            ai_context: "Confidence interval for CHD prevalence."
+
+          - name: copd_crude_prev
+            expression: { dialect: ANSI_SQL, text: "copd_crude_prev" }
+            description: "Crude prevalence of COPD among adults, 2023"
+            ai_context: |
+              Synonyms: COPD, chronic obstructive pulmonary disease, emphysema, chronic bronchitis, lung disease.
+              Percentage of adults ever told they have COPD, emphysema, or chronic bronchitis.
+            dimension: { is_time: false }
+          - name: copd_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "copd_crude_95ci" }
+            description: "95% confidence interval for COPD"
+            ai_context: "Confidence interval for COPD prevalence."
+
+          - name: depression_crude_prev
+            expression: { dialect: ANSI_SQL, text: "depression_crude_prev" }
+            description: "Crude prevalence of depression among adults, 2023"
+            ai_context: |
+              Synonyms: depression, depressive disorder, major depression, mental health condition, SAD.
+              Percentage of adults ever told they have a depressive disorder.
+            dimension: { is_time: false }
+          - name: depression_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "depression_crude_95ci" }
+            description: "95% confidence interval for depression"
+            ai_context: "Confidence interval for depression prevalence."
+
+          - name: diabetes_crude_prev
+            expression: { dialect: ANSI_SQL, text: "diabetes_crude_prev" }
+            description: "Crude prevalence of diagnosed diabetes among adults, 2023"
+            ai_context: |
+              Synonyms: diabetes, type 2 diabetes, diabetic, blood sugar, glucose, insulin resistance.
+              Percentage of adults ever told they have diabetes (excluding gestational).
+            dimension: { is_time: false }
+          - name: diabetes_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "diabetes_crude_95ci" }
+            description: "95% confidence interval for diabetes"
+            ai_context: "Confidence interval for diabetes prevalence."
+
+          - name: highchol_crude_prev
+            expression: { dialect: ANSI_SQL, text: "highchol_crude_prev" }
+            description: "Crude prevalence of high cholesterol among screened adults, 2023"
+            ai_context: |
+              Synonyms: high cholesterol, hypercholesterolemia, elevated cholesterol, lipid disorder.
+              Percentage of adults who have been screened and told they have high cholesterol.
+            dimension: { is_time: false }
+          - name: highchol_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "highchol_crude_95ci" }
+            description: "95% confidence interval for high cholesterol"
+            ai_context: "Confidence interval for high cholesterol prevalence."
+
+          - name: stroke_crude_prev
+            expression: { dialect: ANSI_SQL, text: "stroke_crude_prev" }
+            description: "Crude prevalence of stroke among adults, 2023"
+            ai_context: |
+              Synonyms: stroke, cerebrovascular disease, brain attack, CVA.
+              Percentage of adults ever told they had a stroke.
+            dimension: { is_time: false }
+          - name: stroke_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "stroke_crude_95ci" }
+            description: "95% confidence interval for stroke"
+            ai_context: "Confidence interval for stroke prevalence."
+
+          # --- Risk Behaviors ---
+          - name: binge_crude_prev
+            expression: { dialect: ANSI_SQL, text: "binge_crude_prev" }
+            description: "Crude prevalence of binge drinking among adults, 2023"
+            ai_context: |
+              Synonyms: binge drinking, heavy drinking, alcohol abuse, excessive drinking.
+              Percentage of adults who report binge drinking in the past 30 days.
+            dimension: { is_time: false }
+          - name: binge_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "binge_crude_95ci" }
+            description: "95% confidence interval for binge drinking"
+            ai_context: "Confidence interval for binge drinking prevalence."
+
+          - name: csmoking_crude_prev
+            expression: { dialect: ANSI_SQL, text: "csmoking_crude_prev" }
+            description: "Crude prevalence of current cigarette smoking among adults, 2023"
+            ai_context: |
+              Synonyms: smoking, cigarette smoking, tobacco use, smoker.
+              Percentage of adults who currently smoke cigarettes.
+            dimension: { is_time: false }
+          - name: csmoking_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "csmoking_crude_95ci" }
+            description: "95% confidence interval for smoking"
+            ai_context: "Confidence interval for smoking prevalence."
+
+          - name: lpa_crude_prev
+            expression: { dialect: ANSI_SQL, text: "lpa_crude_prev" }
+            description: "Crude prevalence of no leisure-time physical activity among adults, 2023"
+            ai_context: |
+              Synonyms: no exercise, physical inactivity, sedentary, no leisure-time physical activity.
+              Percentage of adults who report no leisure-time physical activity.
+            dimension: { is_time: false }
+          - name: lpa_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "lpa_crude_95ci" }
+            description: "95% confidence interval for no physical activity"
+            ai_context: "Confidence interval for physical inactivity prevalence."
+
+          - name: obesity_crude_prev
+            expression: { dialect: ANSI_SQL, text: "obesity_crude_prev" }
+            description: "Crude prevalence of obesity among adults, 2023"
+            ai_context: |
+              Synonyms: obesity, obese, overweight, BMI 30+, weight problem.
+              Percentage of adults with BMI >= 30.0 kg/m2.
+            dimension: { is_time: false }
+          - name: obesity_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "obesity_crude_95ci" }
+            description: "95% confidence interval for obesity"
+            ai_context: "Confidence interval for obesity prevalence."
+
+          - name: sleep_crude_prev
+            expression: { dialect: ANSI_SQL, text: "sleep_crude_prev" }
+            description: "Crude prevalence of short sleep duration among adults, 2022"
+            ai_context: |
+              Synonyms: short sleep, sleep deprivation, insufficient sleep, insomnia.
+              Percentage of adults who report sleeping fewer than 7 hours per night. Data from 2022.
+            dimension: { is_time: false }
+          - name: sleep_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "sleep_crude_95ci" }
+            description: "95% confidence interval for short sleep"
+            ai_context: "Confidence interval for short sleep prevalence."
+
+          # --- Preventive Services ---
+          - name: checkup_crude_prev
+            expression: { dialect: ANSI_SQL, text: "checkup_crude_prev" }
+            description: "Crude prevalence of routine checkup in the past year, 2023"
+            ai_context: |
+              Synonyms: checkup, annual exam, routine visit, doctor visit, preventive care.
+              Percentage of adults who had a routine checkup in the past year.
+            dimension: { is_time: false }
+          - name: checkup_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "checkup_crude_95ci" }
+            description: "95% confidence interval for routine checkup"
+            ai_context: "Confidence interval for checkup prevalence."
+
+          - name: cholscreen_crude_prev
+            expression: { dialect: ANSI_SQL, text: "cholscreen_crude_prev" }
+            description: "Crude prevalence of cholesterol screening in the past 5 years, 2023"
+            ai_context: |
+              Synonyms: cholesterol screening, cholesterol test, lipid panel, blood test.
+              Percentage of adults screened for cholesterol in the past 5 years.
+            dimension: { is_time: false }
+          - name: cholscreen_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "cholscreen_crude_95ci" }
+            description: "95% confidence interval for cholesterol screening"
+            ai_context: "Confidence interval for cholesterol screening prevalence."
+
+          - name: colon_screen_crude_prev
+            expression: { dialect: ANSI_SQL, text: "colon_screen_crude_prev" }
+            description: "Crude prevalence of colorectal cancer screening (ages 45-75), 2022"
+            ai_context: |
+              Synonyms: colonoscopy, colon cancer screening, colorectal screening, CRC screening.
+              Percentage of adults aged 45-75 up to date on colorectal cancer screening. Data from 2022.
+            dimension: { is_time: false }
+          - name: colon_screen_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "colon_screen_crude_95ci" }
+            description: "95% confidence interval for colorectal cancer screening"
+            ai_context: "Confidence interval for colorectal screening prevalence."
+
+          - name: dental_crude_prev
+            expression: { dialect: ANSI_SQL, text: "dental_crude_prev" }
+            description: "Crude prevalence of dental visit in the past year, 2022"
+            ai_context: |
+              Synonyms: dental visit, dentist, oral health, dental care, teeth cleaning.
+              Percentage of adults who visited a dentist in the past year. Data from 2022.
+            dimension: { is_time: false }
+          - name: dental_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "dental_crude_95ci" }
+            description: "95% confidence interval for dental visit"
+            ai_context: "Confidence interval for dental visit prevalence."
+
+          - name: mammouse_crude_prev
+            expression: { dialect: ANSI_SQL, text: "mammouse_crude_prev" }
+            description: "Crude prevalence of mammography use among women aged 50-74, 2022"
+            ai_context: |
+              Synonyms: mammogram, mammography, breast cancer screening, breast exam.
+              Percentage of women aged 50-74 who had a mammogram in the past 2 years. Data from 2022.
+            dimension: { is_time: false }
+          - name: mammouse_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "mammouse_crude_95ci" }
+            description: "95% confidence interval for mammography use"
+            ai_context: "Confidence interval for mammography prevalence."
+
+          # --- General Health Status ---
+          - name: ghlth_crude_prev
+            expression: { dialect: ANSI_SQL, text: "ghlth_crude_prev" }
+            description: "Crude prevalence of fair or poor self-rated health among adults, 2023"
+            ai_context: |
+              Synonyms: poor health, fair health, bad health, overall health status, self-rated health.
+              Percentage of adults who rate their general health as fair or poor.
+            dimension: { is_time: false }
+          - name: ghlth_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "ghlth_crude_95ci" }
+            description: "95% confidence interval for fair/poor health"
+            ai_context: "Confidence interval for fair/poor health prevalence."
+
+          - name: mhlth_crude_prev
+            expression: { dialect: ANSI_SQL, text: "mhlth_crude_prev" }
+            description: "Crude prevalence of frequent mental distress among adults, 2023"
+            ai_context: |
+              Synonyms: mental distress, mental health problems, psychological distress, mental illness, anxiety.
+              Percentage of adults reporting 14+ days of poor mental health in the past 30 days.
+            dimension: { is_time: false }
+          - name: mhlth_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "mhlth_crude_95ci" }
+            description: "95% confidence interval for mental distress"
+            ai_context: "Confidence interval for mental distress prevalence."
+
+          - name: phlth_crude_prev
+            expression: { dialect: ANSI_SQL, text: "phlth_crude_prev" }
+            description: "Crude prevalence of frequent physical distress among adults, 2023"
+            ai_context: |
+              Synonyms: physical distress, physical health problems, chronic pain, physical illness.
+              Percentage of adults reporting 14+ days of poor physical health in the past 30 days.
+            dimension: { is_time: false }
+          - name: phlth_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "phlth_crude_95ci" }
+            description: "95% confidence interval for physical distress"
+            ai_context: "Confidence interval for physical distress prevalence."
+
+          # --- Oral Health ---
+          - name: teethlost_crude_prev
+            expression: { dialect: ANSI_SQL, text: "teethlost_crude_prev" }
+            description: "Crude prevalence of all teeth lost among adults aged 65+, 2022"
+            ai_context: |
+              Synonyms: tooth loss, edentulism, lost all teeth, no teeth, dentures.
+              Percentage of adults aged 65+ who have lost all their natural teeth. Data from 2022.
+            dimension: { is_time: false }
+          - name: teethlost_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "teethlost_crude_95ci" }
+            description: "95% confidence interval for all teeth lost"
+            ai_context: "Confidence interval for teeth lost prevalence."
+
+          # --- Disabilities ---
+          - name: hearing_crude_prev
+            expression: { dialect: ANSI_SQL, text: "hearing_crude_prev" }
+            description: "Crude prevalence of hearing disability among adults, 2023"
+            ai_context: |
+              Synonyms: hearing loss, deaf, hard of hearing, hearing impairment, hearing disability.
+              Percentage of adults who are deaf or have serious difficulty hearing.
+            dimension: { is_time: false }
+          - name: hearing_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "hearing_crude_95ci" }
+            description: "95% confidence interval for hearing disability"
+            ai_context: "Confidence interval for hearing disability prevalence."
+
+          - name: vision_crude_prev
+            expression: { dialect: ANSI_SQL, text: "vision_crude_prev" }
+            description: "Crude prevalence of vision disability among adults, 2023"
+            ai_context: |
+              Synonyms: vision loss, blind, visual impairment, vision disability, low vision.
+              Percentage of adults who are blind or have serious difficulty seeing.
+            dimension: { is_time: false }
+          - name: vision_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "vision_crude_95ci" }
+            description: "95% confidence interval for vision disability"
+            ai_context: "Confidence interval for vision disability prevalence."
+
+          - name: cognition_crude_prev
+            expression: { dialect: ANSI_SQL, text: "cognition_crude_prev" }
+            description: "Crude prevalence of cognitive disability among adults, 2023"
+            ai_context: |
+              Synonyms: cognitive disability, cognitive impairment, memory loss, dementia, thinking difficulty.
+              Percentage of adults who have serious difficulty concentrating, remembering, or making decisions.
+            dimension: { is_time: false }
+          - name: cognition_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "cognition_crude_95ci" }
+            description: "95% confidence interval for cognitive disability"
+            ai_context: "Confidence interval for cognitive disability prevalence."
+
+          - name: mobility_crude_prev
+            expression: { dialect: ANSI_SQL, text: "mobility_crude_prev" }
+            description: "Crude prevalence of mobility disability among adults, 2023"
+            ai_context: |
+              Synonyms: mobility disability, walking difficulty, wheelchair, movement impairment.
+              Percentage of adults who have serious difficulty walking or climbing stairs.
+            dimension: { is_time: false }
+          - name: mobility_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "mobility_crude_95ci" }
+            description: "95% confidence interval for mobility disability"
+            ai_context: "Confidence interval for mobility disability prevalence."
+
+          - name: selfcare_crude_prev
+            expression: { dialect: ANSI_SQL, text: "selfcare_crude_prev" }
+            description: "Crude prevalence of self-care disability among adults, 2023"
+            ai_context: |
+              Synonyms: self-care disability, dressing difficulty, bathing difficulty, ADL limitations.
+              Percentage of adults who have difficulty dressing or bathing.
+            dimension: { is_time: false }
+          - name: selfcare_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "selfcare_crude_95ci" }
+            description: "95% confidence interval for self-care disability"
+            ai_context: "Confidence interval for self-care disability prevalence."
+
+          - name: indeplive_crude_prev
+            expression: { dialect: ANSI_SQL, text: "indeplive_crude_prev" }
+            description: "Crude prevalence of independent living disability among adults, 2023"
+            ai_context: |
+              Synonyms: independent living disability, daily task difficulty, errands difficulty, IADL.
+              Percentage of adults who have difficulty doing errands alone.
+            dimension: { is_time: false }
+          - name: indeplive_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "indeplive_crude_95ci" }
+            description: "95% confidence interval for independent living disability"
+            ai_context: "Confidence interval for independent living disability prevalence."
+
+          - name: disability_crude_prev
+            expression: { dialect: ANSI_SQL, text: "disability_crude_prev" }
+            description: "Crude prevalence of any disability among adults, 2023"
+            ai_context: |
+              Synonyms: any disability, disabled, disability rate, overall disability.
+              Percentage of adults with any type of disability (hearing, vision, cognition, mobility, self-care, or independent living).
+            dimension: { is_time: false }
+          - name: disability_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "disability_crude_95ci" }
+            description: "95% confidence interval for any disability"
+            ai_context: "Confidence interval for any disability prevalence."
+
+          # --- Social Determinants of Health (SDOH) ---
+          - name: loneliness_crude_prev
+            expression: { dialect: ANSI_SQL, text: "loneliness_crude_prev" }
+            description: "Crude prevalence of loneliness among adults, 2023"
+            ai_context: |
+              Synonyms: loneliness, social isolation, lonely, lack of companionship.
+              Percentage of adults who report feeling lonely. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: loneliness_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "loneliness_crude_95ci" }
+            description: "95% confidence interval for loneliness"
+            ai_context: "Confidence interval for loneliness prevalence."
+
+          - name: foodstamp_crude_prev
+            expression: { dialect: ANSI_SQL, text: "foodstamp_crude_prev" }
+            description: "Crude prevalence of food stamp receipt in the past 12 months, 2023"
+            ai_context: |
+              Synonyms: food stamps, SNAP, SNAP benefits, food assistance, EBT, government food aid.
+              Percentage of adults who received food stamps/SNAP in the past year. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: foodstamp_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "foodstamp_crude_95ci" }
+            description: "95% confidence interval for food stamp receipt"
+            ai_context: "Confidence interval for food stamp prevalence."
+
+          - name: foodinsecu_crude_prev
+            expression: { dialect: ANSI_SQL, text: "foodinsecu_crude_prev" }
+            description: "Crude prevalence of food insecurity in the past 12 months, 2023"
+            ai_context: |
+              Synonyms: food insecurity, hunger, food desert, not enough food, food access.
+              Percentage of adults who experienced food insecurity in the past year. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: foodinsecu_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "foodinsecu_crude_95ci" }
+            description: "95% confidence interval for food insecurity"
+            ai_context: "Confidence interval for food insecurity prevalence."
+
+          - name: housinsecu_crude_prev
+            expression: { dialect: ANSI_SQL, text: "housinsecu_crude_prev" }
+            description: "Crude prevalence of housing insecurity in the past 12 months, 2023"
+            ai_context: |
+              Synonyms: housing insecurity, housing instability, rent burden, eviction risk, homelessness risk.
+              Percentage of adults who experienced housing insecurity in the past year. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: housinsecu_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "housinsecu_crude_95ci" }
+            description: "95% confidence interval for housing insecurity"
+            ai_context: "Confidence interval for housing insecurity prevalence."
+
+          - name: shututility_crude_prev
+            expression: { dialect: ANSI_SQL, text: "shututility_crude_prev" }
+            description: "Crude prevalence of utility shutoff threat in the past 12 months, 2023"
+            ai_context: |
+              Synonyms: utility shutoff, utility disconnection, can't pay utilities, energy insecurity.
+              Percentage of adults threatened with utility service shutoff in the past year. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: shututility_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "shututility_crude_95ci" }
+            description: "95% confidence interval for utility shutoff threat"
+            ai_context: "Confidence interval for utility shutoff prevalence."
+
+          - name: lacktrpt_crude_prev
+            expression: { dialect: ANSI_SQL, text: "lacktrpt_crude_prev" }
+            description: "Crude prevalence of lack of reliable transportation in the past 12 months, 2023"
+            ai_context: |
+              Synonyms: no transportation, transportation barrier, can't get to doctor, transit access.
+              Percentage of adults who lacked reliable transportation in the past year. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: lacktrpt_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "lacktrpt_crude_95ci" }
+            description: "95% confidence interval for lack of transportation"
+            ai_context: "Confidence interval for transportation barrier prevalence."
+
+          - name: emotionspt_crude_prev
+            expression: { dialect: ANSI_SQL, text: "emotionspt_crude_prev" }
+            description: "Crude prevalence of lack of social and emotional support, 2023"
+            ai_context: |
+              Synonyms: no emotional support, lack of social support, social isolation, no support system.
+              Percentage of adults who lack adequate social and emotional support. Key SDOH indicator.
+            dimension: { is_time: false }
+          - name: emotionspt_crude_95ci
+            expression: { dialect: ANSI_SQL, text: "emotionspt_crude_95ci" }
+            description: "95% confidence interval for lack of social/emotional support"
+            ai_context: "Confidence interval for emotional support prevalence."
+
+      # ---------------------------------------------------------------
+      # Metadata table: one row per CDC measure with vector embeddings
+      # ---------------------------------------------------------------
+      - name: measure_metadata
+        source: measure_metadata
+        primary_key: [measure_id]
+        unique_keys:
+          - [measure_id]
+        description: >
+          Lookup table for CDC PLACES measure codes with descriptions and
+          768-dimensional vector embeddings for semantic similarity search.
+        ai_context: |
+          Use this table for semantic search: find measure codes that match
+          a natural language query by comparing query embeddings against the
+          embedding column using cosine distance.
+
+        fields:
+          - name: measure_id
+            expression: { dialect: ANSI_SQL, text: "measure_id" }
+            description: "CDC measure identifier (e.g., CASTHMA, OBESITY)"
+            ai_context: "Unique measure code that maps to column names in tract_health_data as {measure_id.lower()}_crude_prev."
+
+          - name: full_name
+            expression: { dialect: ANSI_SQL, text: "full_name" }
+            description: "Full field name from the CDC data (e.g., CASTHMA_CrudePrev)"
+            ai_context: "Original CSV column header name."
+
+          - name: description
+            expression: { dialect: ANSI_SQL, text: "description" }
+            description: "Human-readable description of the measure"
+            ai_context: "Natural language description used for generating the embedding."
+
+          - name: data_year
+            expression: { dialect: ANSI_SQL, text: "data_year" }
+            description: "Year the data was collected (2022 or 2023)"
+            ai_context: "Most measures are 2023; some screening measures are 2022."
+
+          - name: embedding
+            expression: { dialect: ANSI_SQL, text: "embedding" }
+            description: "768-dimensional vector embedding from nomic-embed-text"
+            ai_context: "Use cosine_distance for similarity search. Lower distance = more relevant."
+
+    # ---------------------------------------------------------------
+    # Relationships
+    # ---------------------------------------------------------------
+    relationships:
+      - name: measure_to_tract_columns
+        from: measure_metadata
+        to: tract_health_data
+        from_columns: [measure_id]
+        to_columns: [tract_fips]
+        custom_extensions:
+          - vendor: COMMON
+            metadata:
+              note: >
+                Conceptual relationship. measure_id maps to column names in
+                tract_health_data as {measure_id.lower()}_crude_prev. This is
+                not a traditional foreign key but a naming convention link.
+
+    # ---------------------------------------------------------------
+    # Metrics: aggregate calculations across census tracts
+    # ---------------------------------------------------------------
+    metrics:
+      - name: avg_food_insecurity
+        expression: { dialect: ANSI_SQL, text: "AVG(foodinsecu_crude_prev)" }
+        description: "Average food insecurity prevalence across census tracts"
+        ai_context: "Use to compare food insecurity burden across states, counties, or regions. Key SDOH metric."
+
+      - name: avg_housing_insecurity
+        expression: { dialect: ANSI_SQL, text: "AVG(housinsecu_crude_prev)" }
+        description: "Average housing insecurity prevalence across census tracts"
+        ai_context: "Use to compare housing instability across geographies. Key SDOH metric."
+
+      - name: avg_obesity
+        expression: { dialect: ANSI_SQL, text: "AVG(obesity_crude_prev)" }
+        description: "Average obesity prevalence across census tracts"
+        ai_context: "Use to compare obesity burden. Often correlated with diabetes and physical inactivity."
+
+      - name: avg_diabetes
+        expression: { dialect: ANSI_SQL, text: "AVG(diabetes_crude_prev)" }
+        description: "Average diabetes prevalence across census tracts"
+        ai_context: "Use to compare diabetes burden. Strongly correlated with obesity."
+
+      - name: avg_mental_distress
+        expression: { dialect: ANSI_SQL, text: "AVG(mhlth_crude_prev)" }
+        description: "Average frequent mental distress prevalence across census tracts"
+        ai_context: "Use to compare mental health burden. Often correlated with SDOH measures."
+
+      - name: avg_asthma
+        expression: { dialect: ANSI_SQL, text: "AVG(casthma_crude_prev)" }
+        description: "Average current asthma prevalence across census tracts"
+        ai_context: "Use to compare asthma burden. May be influenced by environmental and housing factors."
